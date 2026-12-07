@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetRuta | Reservas y Registro Veterinario</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Lado izquierdo: Logo de la marca VetRuta -->
+      <button
+        type="button"
+        id="logo-btn"
+        onclick="navigateTo('inicio')"
+        class="flex items-center gap-2.5 group focus:outline-none rounded-xl p-1.5 -ml-1.5"
+        aria-label="Ir al inicio de VetRuta"
+      >
+        <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-800 transition-colors">
+          <!-- Icono SVG: Huella con cruz veterinaria -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="7.5" cy="8.5" r="2" fill="currentColor" />
+            <circle cx="12" cy="6.5" r="2" fill="currentColor" />
+            <circle cx="16.5" cy="8.5" r="2" fill="currentColor" />
+            <path d="M12 10.5C8.8 10.5 6.5 13 6.5 15.8C6.5 18 8.1 19.5 10.2 19.5H13.8C15.9 19.5 17.5 18 17.5 15.8C17.5 13 15.2 10.5 12 10.5Z" fill="currentColor" />
+            <path d="M12 13V17M10 15H14" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="text-xl font-bold tracking-tight text-slate-900">
+          Vet<span class="text-brand-700">Ruta</span>
+        </span>
+      </button>
+
+      <!-- Lado derecho: Botón Cuenta + Menú Hamburguesa -->
+      <div class="flex items-center gap-2 sm:gap-3 relative">
+        <!-- Botón visible para acceder a Cuenta -->
+        <button
+          type="button"
+          id="header-account-btn"
+          onclick="navigateTo('cuenta')"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition-colors"
+        >
+          <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span id="header-account-label">Cuenta</span>
+        </button>
+
+        <!-- Botón Menú Hamburguesa -->
+        <button
+          type="button"
+          id="menu-toggle-btn"
+          aria-expanded="false"
+          aria-controls="dropdown-menu"
+          aria-label="Abrir menú de navegación"
+          class="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-600 transition-colors"
+        >
+          <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <!-- Menú desplegable hamburguesa -->
+        <nav
+          id="dropdown-menu"
+          aria-label="Menú principal"
+          class="hidden absolute right-0 top-14 w-64 bg-white rounded-2xl shadow-lg border border-slate-200 py-2 z-50"
+        >
+          <button type="button" onclick="navigateTo('inicio')" data-nav="inicio" class="nav-item w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-3 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>
+            Inicio
+          </button>
+          <button type="button" onclick="navigateTo('reservar')" data-nav="reservar" class="nav-item w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-3 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" /></svg>
+            Reservar cita
+          </button>
+          <button type="button" onclick="navigateTo('citas')" data-nav="citas" class="nav-item w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-3 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" /></svg>
+            Consultar citas reservadas
+          </button>
+          <button type="button" onclick="navigateTo('nosotros')" data-nav="nosotros" class="nav-item w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-3 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+            Sobre nosotros
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notificación flotante (reemplaza alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5" role="status" aria-live="polite">
+    <span class="w-2.5 h-2.5 rounded-full bg-brand-200 shrink-0"></span>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- ==================== BODY / MAIN ==================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- 1. VISTA INICIO (dividida en 2 mitades iguales) -->
+    <section id="view-inicio" class="view-section">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center min-h-[65vh]">
+        
+        <!-- Mitad izquierda: Título, resumen y exactamente dos botones -->
+        <div class="space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold">
+            Atención veterinaria organizada y segura
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
+            Vet<span class="text-brand-700">Ruta</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+            VetRuta facilita la reserva de citas veterinarias y centraliza el historial médico de tus mascotas en un solo lugar.
+          </p>
+
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <strong>¿Qué nos distingue?</strong> Permitimos que dueños y veterinarios lleven un registro ordenado y accesible de cada visita, vacuna y tratamiento previo. Así el especialista conoce exactamente qué atenciones recibió tu mascota y se evitan diagnósticos erróneos.
+          </p>
+
+          <!-- Exactamente dos botones -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button
+              type="button"
+              onclick="navigateTo('reservar')"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-brand-700 text-white font-semibold text-sm sm:text-base hover:bg-brand-800 shadow-sm transition-colors text-center"
+            >
+              Reservar cita
+            </button>
+            <button
+              type="button"
+              onclick="navigateTo('citas')"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-brand-700 border border-brand-200 font-semibold text-sm sm:text-base hover:bg-brand-50 transition-colors text-center"
+            >
+              Ver citas reservadas
+            </button>
+          </div>
+        </div>
+
+        <!-- Mitad derecha: Ilustración SVG moderna de veterinaria y mascotas -->
+        <div class="w-full flex items-center justify-center">
+          <div class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <svg viewBox="0 0 480 380" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración de atención veterinaria y mascotas">
+              <!-- Fondo suave -->
+              <rect width="480" height="380" rx="24" fill="#F0FDFA" />
+              <circle cx="385" cy="85" r="55" fill="#CCFBF1" />
+              <circle cx="90" cy="300" r="45" fill="#CCFBF1" />
+
+              <!-- Tarjeta de historial médico flotante -->
+              <rect x="42" y="42" width="175" height="118" rx="16" fill="#FFFFFF" stroke="#99F6E4" stroke-width="2" />
+              <rect x="58" y="60" width="32" height="32" rx="10" fill="#0F766E" />
+              <path d="M74 69V83M67 76H81" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+              <rect x="102" y="64" width="94" height="8" rx="4" fill="#0F172A" />
+              <rect x="102" y="80" width="66" height="6" rx="3" fill="#64748B" />
+              <rect x="58" y="108" width="140" height="7" rx="3.5" fill="#CBD5E1" />
+              <rect x="58" y="124" width="108" height="7" rx="3.5" fill="#CBD5E1" />
+              <circle cx="190" cy="127" r="10" fill="#0D9488" />
+              <path d="M186 127L189 130L195 124" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Mesa de consulta -->
+              <rect x="70" y="290" width="340" height="18" rx="9" fill="#0F766E" />
+              <rect x="115" y="308" width="18" height="44" rx="6" fill="#115E59" />
+              <rect x="347" y="308" width="18" height="44" rx="6" fill="#115E59" />
+
+              <!-- Perro amigable (izquierda de la mesa) -->
+              <ellipse cx="185" cy="245" rx="46" ry="44" fill="#D97706" />
+              <ellipse cx="185" cy="256" rx="28" ry="30" fill="#FDE68A" />
+              <!-- Cabeza del perro -->
+              <circle cx="185" cy="185" r="36" fill="#D97706" />
+              <!-- Orejas -->
+              <ellipse cx="152" cy="185" rx="12" ry="24" transform="rotate(14 152 185)" fill="#92400E" />
+              <ellipse cx="218" cy="185" rx="12" ry="24" transform="rotate(-14 218 185)" fill="#92400E" />
+              <!-- Hocico y ojos -->
+              <ellipse cx="185" cy="196" rx="16" ry="12" fill="#FEF3C7" />
+              <ellipse cx="185" cy="191" rx="6" ry="4.5" fill="#1E293B" />
+              <circle cx="172" cy="179" r="4" fill="#1E293B" />
+              <circle cx="198" cy="179" r="4" fill="#1E293B" />
+              <circle cx="173.5" cy="177.5" r="1.3" fill="#FFFFFF" />
+              <circle cx="199.5" cy="177.5" r="1.3" fill="#FFFFFF" />
+              <path d="M179 200C181 203 189 203 191 200" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
+              <!-- Collar veterinario -->
+              <rect x="158" y="216" width="54" height="9" rx="4.5" fill="#0F766E" />
+              <circle cx="185" cy="227" r="5" fill="#F59E0B" />
+              <!-- Patas perro -->
+              <rect x="158" y="268" width="16" height="22" rx="8" fill="#B45309" />
+              <rect x="196" y="268" width="16" height="22" rx="8" fill="#B45309" />
+
+              <!-- Gato amigable (derecha de la mesa) -->
+              <ellipse cx="305" cy="252" rx="34" ry="37" fill="#64748B" />
+              <ellipse cx="305" cy="260" rx="19" ry="24" fill="#E2E8F0" />
+              <!-- Cabeza gato -->
+              <circle cx="305" cy="202" r="28" fill="#64748B" />
+              <!-- Orejas gato -->
+              <path d="M281 190L284 166L300 180Z" fill="#64748B" />
+              <path d="M285 186L286.5 173L296 181Z" fill="#FDA4AF" />
+              <path d="M329 190L326 166L310 180Z" fill="#64748B" />
+              <path d="M325 186L323.5 173L314 181Z" fill="#FDA4AF" />
+              <!-- Ojos y nariz gato -->
+              <circle cx="295" cy="200" r="3.5" fill="#0F172A" />
+              <circle cx="315" cy="200" r="3.5" fill="#0F172A" />
+              <path d="M302 206L308 206L305 210Z" fill="#FDA4AF" />
+              <path d="M276 205H289M276 211H289M321 205H334M321 211H334" stroke="#334155" stroke-width="1.5" stroke-linecap="round" />
+              <!-- Cola gato -->
+              <path d="M337 268C358 265 366 244 355 230" stroke="#64748B" stroke-width="10" stroke-linecap="round" />
+
+              <!-- Estetoscopio decorativo -->
+              <path d="M248 92C248 118 266 132 284 132C302 132 320 118 320 92" stroke="#0F766E" stroke-width="4" stroke-linecap="round" />
+              <path d="M284 132V150C284 158 290 164 298 164H322" stroke="#0F766E" stroke-width="4" stroke-linecap="round" />
+              <circle cx="332" cy="164" r="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="4" />
+              <circle cx="248" cy="90" r="4" fill="#0F766E" />
+              <circle cx="320" cy="90" r="4" fill="#0F766E" />
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. VISTA SOBRE NOSOTROS -->
+    <section id="view-nosotros" class="view-section hidden space-y-8">
+      <div class="max-w-3xl">
+        <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Sobre nosotros</span>
+        <h2 class="mt-2 text-3xl font-bold text-slate-900">¿Cómo funciona VetRuta?</h2>
+        <p class="mt-3 text-slate-600 leading-relaxed">
+          VetRuta nace para resolver un problema frecuente en el cuidado animal: la pérdida o dispersión del historial médico. Cuando los dueños y veterinarios cuentan con un registro ordenado de cada visita, el diagnóstico es más rápido, preciso y seguro.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 font-bold flex items-center justify-center">1</div>
+          <h3 class="text-lg font-semibold text-slate-900">Registra tu cuenta y mascotas</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Crea tu perfil de dueño y guarda los datos básicos de cada mascota junto con sus antecedentes médicos relevantes.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 font-bold flex items-center justify-center">2</div>
+          <h3 class="text-lg font-semibold text-slate-900">Reserva con historial previo</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Elige el horario disponible que mejor se adapte a ti e incluye los registros de atenciones anteriores antes de la consulta.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 font-bold flex items-center justify-center">3</div>
+          <h3 class="text-lg font-semibold text-slate-900">Evita diagnósticos erróneos</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Consulta en cualquier momento tus citas pendientes y el detalle médico de citas pasadas (diagnósticos, vacunas y tratamientos).
+          </p>
+        </article>
+      </div>
+
+      <div class="bg-brand-50 border border-brand-200 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-semibold text-slate-900">¿Listo para organizar las visitas de tu mascota?</h3>
+          <p class="text-sm text-slate-600 mt-1">Agenda una atención o revisa tus registros actuales en segundos.</p>
+        </div>
+        <button type="button" onclick="navigateTo('reservar')" class="px-5 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors shrink-0">
+          Reservar cita
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. VISTA CUENTA (Iniciar sesión / Registrarse / Perfil y Mascotas) -->
+    <section id="view-cuenta" class="view-section hidden">
+      <!-- Estado NO autenticado -->
+      <div id="auth-container" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">Tu Cuenta VetRuta</h2>
+          <p class="text-sm text-slate-600 mt-1">Accede para gestionar tus datos y el registro de tus mascotas.</p>
+        </div>
+
+        <!-- Conmutador Iniciar sesión / Registrarse -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-6">
+          <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition-all">
+            Iniciar sesión
+          </button>
+          <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+            Registrarse
+          </button>
+        </div>
+
+        <!-- Formulario Iniciar sesión -->
+        <form id="form-login" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1">Correo electrónico</label>
+            <input type="email" id="login-email" required placeholder="ejemplo@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+            <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
+          </div>
+          <p id="login-error" class="text-xs text-red-600 hidden"></p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-700 text-white font-semibold text-sm hover:bg-brand-800 transition-colors">
+            Iniciar sesión
+          </button>
+        </form>
+
+        <!-- Formulario Registrarse -->
+        <form id="form-register" class="space-y-4 hidden">
+          <div>
+            <label for="reg-name" class="block text-sm font-medium text-slate-700 mb-1">Nombre completo</label>
+            <input type="text" id="reg-name" required placeholder="Ej. Camila Torres" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          </div>
+          <div>
+            <label for="reg-email" class="block text-sm font-medium text-slate-700 mb-1">Correo electrónico</label>
+            <input type="email" id="reg-email" required placeholder="ejemplo@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          </div>
+          <div>
+            <label for="reg-phone" class="block text-sm font-medium text-slate-700 mb-1">Teléfono</label>
+            <input type="tel" id="reg-phone" required placeholder="+51 999 888 777" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          </div>
+          <div>
+            <label for="reg-password" class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+            <input type="password" id="reg-password" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-700 text-white font-semibold text-sm hover:bg-brand-800 transition-colors">
+            Crear cuenta
+          </button>
+        </form>
+      </div>
+
+      <!-- Estado AUTENTICADO -->
+      <div id="profile-container" class="hidden space-y-8">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Información del usuario</span>
+            <h2 id="profile-name" class="text-2xl font-bold text-slate-900 mt-1"></h2>
+            <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-600">
+              <span id="profile-email"></span>
+              <span id="profile-phone"></span>
+            </div>
+          </div>
+          <button type="button" onclick="logoutUser()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors self-start sm:self-center">
+            Cerrar sesión
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Formulario registrar mascota -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Registrar nueva mascota</h3>
+            <form id="form-add-pet" class="space-y-4">
+              <div>
+                <label for="pet-name" class="block text-sm font-medium text-slate-700 mb-1">Nombre de la mascota</label>
+                <input type="text" id="pet-name" required placeholder="Ej. Max" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="pet-species" class="block text-sm font-medium text-slate-700 mb-1">Especie / Raza</label>
+                  <input type="text" id="pet-species" required placeholder="Ej. Perro - Mestizo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+                </div>
+                <div>
+                  <label for="pet-age" class="block text-sm font-medium text-slate-700 mb-1">Edad</label>
+                  <input type="text" id="pet-age" required placeholder="Ej. 3 años" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+                </div>
+              </div>
+              <div>
+                <label for="pet-notes" class="block text-sm font-medium text-slate-700 mb-1">Notas médicas / Alergias</label>
+                <textarea id="pet-notes" rows="3" placeholder="Ej. Vacuna antirrábica al día, alergia leve al pollo." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 text-white font-semibold text-sm hover:bg-brand-800 transition-colors">
+                Guardar mascota
+              </button>
+            </form>
+          </div>
+
+          <!-- Listado de mascotas registradas -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Mis mascotas registradas</h3>
+            <div id="pets-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VISTA RESERVAR CITA -->
+    <section id="view-reservar" class="view-section hidden">
+      <div class="max-w-3xl mx-auto">
+        <div class="mb-6">
+          <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Nueva reserva</span>
+          <h2 class="mt-1 text-3xl font-bold text-slate-900">Reservar cita veterinaria</h2>
+          <p class="mt-2 text-sm text-slate-600">Selecciona un horario disponible y completa los datos e historial previo de tu mascota.</p>
+        </div>
+
+        <form id="form-booking" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+          <!-- Fecha y Horarios disponibles -->
+          <div class="space-y-4">
+            <h3 class="text-base font-semibold text-slate-900 border-b border-slate-100 pb-2">1. Selecciona fecha y horario disponible</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="booking-date" class="block text-sm font-medium text-slate-700 mb-1">Fecha de la cita</label>
+                <input type="date" id="booking-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+              <div>
+                <span class="block text-sm font-medium text-slate-700 mb-1">Horario seleccionado</span>
+                <input type="text" id="booking-time-display" readonly placeholder="Elige un bloque abajo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 font-medium" />
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-xs font-medium text-slate-500 mb-2">Horarios disponibles:</span>
+              <div id="time-slots-container" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Datos de la mascota -->
+          <div class="space-y-4">
+            <h3 class="text-base font-semibold text-slate-900 border-b border-slate-100 pb-2">2. Datos de la mascota y registros previos</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="booking-pet-name" class="block text-sm font-medium text-slate-700 mb-1">Nombre de la mascota</label>
+                <input type="text" id="booking-pet-name" required placeholder="Ej. Luna" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+              <div>
+                <label for="booking-pet-species" class="block text-sm font-medium text-slate-700 mb-1">Especie / Raza</label>
+                <input type="text" id="booking-pet-species" required placeholder="Ej. Gato - Siamés" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+            </div>
+
+            <div>
+              <label for="booking-reason" class="block text-sm font-medium text-slate-700 mb-1">Motivo de la consulta</label>
+              <input type="text" id="booking-reason" required placeholder="Ej. Control general, vacunación o revisión dermatológica" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+
+            <!-- Foto opcional con vista previa -->
+            <div>
+              <label for="booking-photo" class="block text-sm font-medium text-slate-700 mb-1">Foto de la mascota (opcional)</label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                <input type="file" id="booking-photo" accept="image/*" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100" />
+                <div id="photo-preview-wrapper" class="hidden shrink-0">
+                  <img id="photo-preview-img" src="" alt="Vista previa de mascota" class="w-16 h-16 rounded-xl object-cover border border-slate-200" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Anteriores registros -->
+            <div>
+              <label for="booking-history" class="block text-sm font-medium text-slate-700 mb-1">Anteriores registros (historial previo o atenciones recibidas)</label>
+              <textarea id="booking-history" rows="3" placeholder="Ej. Desparasitación interna en agosto, vacuna quíntuple aplicada el año pasado, sin cirugías previas." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+            </div>
+          </div>
+
+          <p id="booking-error" class="text-xs text-red-600 hidden"></p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
+            <button type="button" onclick="navigateTo('inicio')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+              Cancelar
+            </button>
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors">
+              Confirmar reserva
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. VISTA CONSULTAR CITAS RESERVADAS -->
+    <section id="view-citas" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Historial y agenda</span>
+          <h2 class="mt-1 text-3xl font-bold text-slate-900">Consultar citas reservadas</h2>
+          <p class="mt-1 text-sm text-slate-600">Revisa tus citas pendientes y el registro médico completo de atenciones pasadas.</p>
+        </div>
+
+        <!-- Pestañas Citas pendientes / Citas pasadas -->
+        <div class="inline-flex bg-slate-200/70 p-1 rounded-xl self-start">
+          <button type="button" id="tab-pending" onclick="switchAppointmentsTab('pending')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition-all">
+            Citas pendientes
+          </button>
+          <button type="button" id="tab-past" onclick="switchAppointmentsTab('past')" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+            Citas pasadas
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor Citas Pendientes -->
+      <div id="appointments-pending-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- Contenedor Citas Pasadas -->
+      <div id="appointments-past-list" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-sm text-slate-500">
+        &copy; 2026 <span class="font-semibold text-slate-700">VetRuta</span>. Registro y atención veterinaria.
+      </p>
+      <div class="flex items-center gap-6 text-sm font-medium text-slate-600">
+        <button type="button" onclick="navigateTo('nosotros')" class="hover:text-brand-700 transition-colors">Sobre nosotros</button>
+        <button type="button" onclick="openFooterModal('contactos')" class="hover:text-brand-700 transition-colors">Contactos</button>
+        <button type="button" onclick="openFooterModal('redes')" class="hover:text-brand-700 transition-colors">Redes</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal reutilizable para Contactos y Redes -->
+  <div id="footer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="footer-modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="footer-modal-title" class="text-lg font-bold text-slate-900"></h3>
+        <button type="button" onclick="closeFooterModal()" aria-label="Cerrar ventana" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="footer-modal-body" class="text-sm text-slate-600 space-y-3"></div>
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="closeFooterModal()" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Claves de almacenamiento en localStorage
+    const STORAGE_KEYS = {
+      USER: 'vetruta_user',
+      USERS_DB: 'vetruta_users_db',
+      PETS: 'vetruta_pets',
+      PENDING_APPOINTMENTS: 'vetruta_pending_appointments'
+    };
+
+    // Horarios disponibles para reserva
+    const AVAILABLE_TIME_SLOTS = [
+      '09:00', '10:00', '11:00', '12:00',
+      '14:30', '15:30', '16:30', '17:30'
+    ];
+
+    // Datos iniciales realistas: 1 cita pendiente de ejemplo
+    const DEFAULT_PENDING_APPOINTMENTS = [
+      {
+        id: 'pend-1',
+        date: '2026-12-14',
+        time: '10:00',
+        petName: 'Toby',
+        petSpecies: 'Perro - Golden Retriever',
+        reason: 'Control anual y refuerzo de vacuna antirrábica',
+        previousRecords: 'Vacuna séxtuple aplicada en diciembre 2025. Desparasitación interna realizada hace 3 meses. Sin alergias conocidas.',
+        photo: ''
+      }
+    ];
+
+    // Datos iniciales realistas: 2 citas pasadas con registros médicos completos
+    const PAST_APPOINTMENTS = [
+      {
+        id: 'past-1',
+        date: '2026-09-18',
+        time: '15:30',
+        petName: 'Mishi',
+        petSpecies: 'Gato - Europeo Común',
+        vetName: 'Dra. Valeria Mendoza',
+        diagnosis: 'Dermatitis alérgica leve por picadura de pulga.',
+        treatment: 'Aplicación de pipeta antiparasitaria tópica y baño medicado con clorhexidina.',
+        medications: 'Pipeta Selamectina 45mg (dosis única) + Omega 3 oral por 15 días.',
+        observations: 'Evolución favorable esperada en 7 días. Mantener control antipulgas mensual para evitar recaídas.'
+      },
+      {
+        id: 'past-2',
+        date: '2026-06-04',
+        time: '11:00',
+        petName: 'Toby',
+        petSpecies: 'Perro - Golden Retriever',
+        vetName: 'Dr. Carlos Paredes',
+        diagnosis: 'Gastroenteritis aguda leve por indiscreción alimentaria.',
+        treatment: 'Dieta blanda por 48 horas e hidratación oral supervisada.',
+        medications: 'Probiótico veterinario (1 sobre cada 24h por 5 días) + Protector gástrico.',
+        observations: 'Sin fiebre ni deshidratación severa. Se recomienda evitar cambios bruscos en su alimento habitual.'
+      }
+    ];
+
+    // Estado en memoria para formulario de reserva
+    let selectedTimeSlot = '';
+    let uploadedPhotoDataUrl = '';
+
+    // ==================== UTILIDADES ====================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function getStoredJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function setStoredJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.error('Error guardando en localStorage:', e);
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ==================== NAVEGACIÓN Y MENÚ HAMBURGUESA ====================
+    const menuToggleBtn = document.getElementById('menu-toggle-btn');
+    const dropdownMenu = document.getElementById('dropdown-menu');
+    const menuIconOpen = document.getElementById('menu-icon-open');
+    const menuIconClose = document.getElementById('menu-icon-close');
+
+    function toggleDropdownMenu(forceClose = false) {
+      const isHidden = dropdownMenu.classList.contains('hidden');
+      const shouldOpen = forceClose ? false : isHidden;
+
+      dropdownMenu.classList.toggle('hidden', !shouldOpen);
+      menuIconOpen.classList.toggle('hidden', shouldOpen);
+      menuIconClose.classList.toggle('hidden', !shouldOpen);
+      menuToggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+    }
+
+    menuToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDropdownMenu();
+    });
+
+    // Cerrar menú al hacer clic fuera
+    document.addEventListener('click', (e) => {
+      if (!dropdownMenu.contains(e.target) && !menuToggleBtn.contains(e.target)) {
+        toggleDropdownMenu(true);
+      }
+    });
+
+    function navigateTo(viewName) {
+      const views = document.querySelectorAll('.view-section');
+      views.forEach((v) => v.classList.add('hidden'));
+
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      // Actualizar estado activo en menú desplegable
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        const isActive = btn.dataset.nav === viewName;
+        btn.classList.toggle('bg-brand-50', isActive);
+        btn.classList.toggle('text-brand-700', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+      });
+
+      toggleDropdownMenu(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (viewName === 'citas') {
+        renderAppointments();
+      } else if (viewName === 'cuenta') {
+        renderAccountView();
+      }
+    }
+
+    // ==================== CUENTA (LOGIN / REGISTRO / MASCOTAS) ====================
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('form-register').classList.toggle('hidden', isLogin);
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+
+      tabLogin.className = isLogin
+        ? 'py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition-all'
+        : 'py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+      tabRegister.className = !isLogin
+        ? 'py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition-all'
+        : 'py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+    }
+
+    function updateHeaderAccountLabel() {
+      const user = getStoredJSON(STORAGE_KEYS.USER, null);
+      const label = document.getElementById('header-account-label');
+      label.textContent = user ? user.name.split(' ')[0] : 'Cuenta';
+    }
+
+    function renderAccountView() {
+      const user = getStoredJSON(STORAGE_KEYS.USER, null);
+      const authContainer = document.getElementById('auth-container');
+      const profileContainer = document.getElementById('profile-container');
+
+      if (!user) {
+        authContainer.classList.remove('hidden');
+        profileContainer.classList.add('hidden');
+        return;
+      }
+
+      authContainer.classList.add('hidden');
+      profileContainer.classList.remove('hidden');
+
+      document.getElementById('profile-name').textContent = user.name;
+      document.getElementById('profile-email').textContent = `Correo: ${user.email}`;
+      document.getElementById('profile-phone').textContent = `Teléfono: ${user.phone}`;
+
+      renderPetsList();
+    }
+
+    function renderPetsList() {
+      const pets = getStoredJSON(STORAGE_KEYS.PETS, []);
+      const container = document.getElementById('pets-list');
+
+      if (pets.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+            Aún no has registrado mascotas. Usa el formulario para agregar a tu primera mascota.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = pets.map((pet) => `
+        <div class="rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2 bg-slate-50/60">
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-semibold text-slate-900">${escapeHTML(pet.name)}</h4>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 font-medium">${escapeHTML(pet.age)}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">${escapeHTML(pet.species)}</p>
+            ${pet.notes ? `<p class="text-xs text-slate-600 mt-2 bg-white p-2.5 rounded-lg border border-slate-200"><strong>Notas médicas:</strong> ${escapeHTML(pet.notes)}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Registro de usuario
+    document.getElementById('form-register').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      const usersDb = getStoredJSON(STORAGE_KEYS.USERS_DB, []);
+      const newUser = { name, email, phone, password };
+
+      const filtered = usersDb.filter((u) => u.email !== email);
+      filtered.push(newUser);
+      setStoredJSON(STORAGE_KEYS.USERS_DB, filtered);
+      setStoredJSON(STORAGE_KEYS.USER, { name, email, phone });
+
+      e.target.reset();
+      updateHeaderAccountLabel();
+      renderAccountView();
+      showToast('Cuenta creada e sesión iniciada correctamente.');
+    });
+
+    // Inicio de sesión
+    document.getElementById('form-login').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const errorEl = document.getElementById('login-error');
+
+      const usersDb = getStoredJSON(STORAGE_KEYS.USERS_DB, []);
+      const found = usersDb.find((u) => u.email === email && u.password === password);
+
+      if (!found) {
+        errorEl.textContent = 'Correo o contraseña incorrectos. Si eres nuevo, regístrate primero.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      setStoredJSON(STORAGE_KEYS.USER, { name: found.name, email: found.email, phone: found.phone });
+      e.target.reset();
+      updateHeaderAccountLabel();
+      renderAccountView();
+      showToast(`¡Bienvenido de nuevo, ${found.name}!`);
+    });
+
+    // Cerrar sesión
+    function logoutUser() {
+      localStorage.removeItem(STORAGE_KEYS.USER);
+      updateHeaderAccountLabel();
+      renderAccountView();
+      showToast('Sesión cerrada.');
+    }
+
+    // Registrar mascota en perfil
+    document.getElementById('form-add-pet').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pets = getStoredJSON(STORAGE_KEYS.PETS, []);
+      pets.unshift({
+        id: Date.now().toString(),
+        name: document.getElementById('pet-name').value.trim(),
+        species: document.getElementById('pet-species').value.trim(),
+        age: document.getElementById('pet-age').value.trim(),
+        notes: document.getElementById('pet-notes').value.trim()
+      });
+      setStoredJSON(STORAGE_KEYS.PETS, pets);
+      e.target.reset();
+      renderPetsList();
+      showToast('Mascota registrada en tu cuenta.');
+    });
+
+    // ==================== RESERVAR CITA ====================
+    function initBookingForm() {
+      const dateInput = document.getElementById('booking-date');
+      const today = new Date().toISOString().split('T')[0];
+      dateInput.min = today;
+      dateInput.value = today;
+
+      renderTimeSlots();
+    }
+
+    function renderTimeSlots() {
+      const container = document.getElementById('time-slots-container');
+      container.innerHTML = AVAILABLE_TIME_SLOTS.map((slot) => {
+        const isSelected = slot === selectedTimeSlot;
+        return `
+          <button
+            type="button"
+            onclick="selectTimeSlot('${slot}')"
+            class="py-2.5 px-3 rounded-xl text-sm font-semibold border transition-colors ${
+              isSelected
+                ? 'bg-brand-700 text-white border-brand-700'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-brand-600 hover:text-brand-700'
+            }"
+          >
+            ${slot}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTimeSlot(slot) {
+      selectedTimeSlot = slot;
+      document.getElementById('booking-time-display').value = slot;
+      document.getElementById('booking-error').classList.add('hidden');
+      renderTimeSlots();
+    }
+
+    // Vista previa de foto opcional
+    document.getElementById('booking-photo').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      const previewWrapper = document.getElementById('photo-preview-wrapper');
+      const previewImg = document.getElementById('photo-preview-img');
+
+      if (!file) {
+        uploadedPhotoDataUrl = '';
+        previewWrapper.classList.add('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        uploadedPhotoDataUrl = event.target.result;
+        previewImg.src = uploadedPhotoDataUrl;
+        previewWrapper.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Guardar cita reservada
+    document.getElementById('form-booking').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('booking-error');
+
+      if (!selectedTimeSlot) {
+        errorEl.textContent = 'Por favor, selecciona un horario disponible antes de confirmar.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const pending = getStoredJSON(STORAGE_KEYS.PENDING_APPOINTMENTS, DEFAULT_PENDING_APPOINTMENTS);
+      const newAppointment = {
+        id: 'pend-' + Date.now(),
+        date: document.getElementById('booking-date').value,
+        time: selectedTimeSlot,
+        petName: document.getElementById('booking-pet-name').value.trim(),
+        petSpecies: document.getElementById('booking-pet-species').value.trim(),
+        reason: document.getElementById('booking-reason').value.trim(),
+        previousRecords: document.getElementById('booking-history').value.trim() || 'Sin registros previos indicados.',
+        photo: uploadedPhotoDataUrl
+      };
+
+      pending.unshift(newAppointment);
+      setStoredJSON(STORAGE_KEYS.PENDING_APPOINTMENTS, pending);
+
+      // Reiniciar formulario
+      e.target.reset();
+      selectedTimeSlot = '';
+      uploadedPhotoDataUrl = '';
+      document.getElementById('booking-time-display').value = '';
+      document.getElementById('photo-preview-wrapper').classList.add('hidden');
+      initBookingForm();
+
+      showToast('¡Cita reservada con éxito!');
+      navigateTo('citas');
+      switchAppointmentsTab('pending');
+    });
+
+    // ==================== CONSULTAR CITAS RESERVADAS ====================
+    function switchAppointmentsTab(tab) {
+      const isPending = tab === 'pending';
+      document.getElementById('appointments-pending-list').classList.toggle('hidden', !isPending);
+      document.getElementById('appointments-past-list').classList.toggle('hidden', isPending);
+
+      document.getElementById('tab-pending').className = isPending
+        ? 'px-4 py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition-all'
+        : 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+
+      document.getElementById('tab-past').className = !isPending
+        ? 'px-4 py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition-all'
+        : 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+    }
+
+    function renderAppointments() {
+      // Asegurar que exista la cita de ejemplo si aún no hay nada en localStorage
+      if (!localStorage.getItem(STORAGE_KEYS.PENDING_APPOINTMENTS)) {
+        setStoredJSON(STORAGE_KEYS.PENDING_APPOINTMENTS, DEFAULT_PENDING_APPOINTMENTS);
+      }
+
+      const pending = getStoredJSON(STORAGE_KEYS.PENDING_APPOINTMENTS, DEFAULT_PENDING_APPOINTMENTS);
+      const pendingContainer = document.getElementById('appointments-pending-list');
+
+      pendingContainer.innerHTML = pending.map((item) => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              ${item.photo
+                ? `<img src="${item.photo}" alt="Foto de ${escapeHTML(item.petName)}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />`
+                : `<div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 font-bold flex items-center justify-center shrink-0">${escapeHTML(item.petName.charAt(0).toUpperCase())}</div>`
+              }
+              <div>
+                <h3 class="font-bold text-slate-900">${escapeHTML(item.petName)}</h3>
+                <p class="text-xs text-slate-500">${escapeHTML(item.petSpecies)}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+              Pendiente
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div><span class="text-slate-500 block">Fecha</span><strong class="text-slate-800">${escapeHTML(item.date)}</strong></div>
+            <div><span class="text-slate-500 block">Hora</span><strong class="text-slate-800">${escapeHTML(item.time)}</strong></div>
+          </div>
+
+          <div class="space-y-2 text-sm">
+            <p class="text-slate-700"><strong class="text-slate-900">Motivo:</strong> ${escapeHTML(item.reason)}</p>
+            <p class="text-slate-600 text-xs bg-brand-50/60 border border-brand-100 rounded-xl p-3">
+              <strong class="text-brand-800 block mb-0.5">Anteriores registros:</strong>
+              ${escapeHTML(item.previousRecords)}
+            </p>
+          </div>
+        </article>
+      `).join('');
+
+      const pastContainer = document.getElementById('appointments-past-list');
+      pastContainer.innerHTML = PAST_APPOINTMENTS.map((item) => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900">${escapeHTML(item.petName)}</h3>
+              <p class="text-xs text-slate-500">${escapeHTML(item.petSpecies)} &middot; ${escapeHTML(item.vetName)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200 shrink-0">
+              Realizada
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div><span class="text-slate-500 block">Fecha</span><strong class="text-slate-800">${escapeHTML(item.date)}</strong></div>
+            <div><span class="text-slate-500 block">Hora</span><strong class="text-slate-800">${escapeHTML(item.time)}</strong></div>
+          </div>
+
+          <div class="space-y-2 text-xs text-slate-700">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <strong class="text-slate-900 block mb-0.5">Diagnóstico:</strong>
+              ${escapeHTML(item.diagnosis)}
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <strong class="text-slate-900 block mb-0.5">Tratamiento aplicado:</strong>
+              ${escapeHTML(item.treatment)}
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <strong class="text-slate-900 block mb-0.5">Vacunas / Medicamentos:</strong>
+              ${escapeHTML(item.medications)}
+            </div>
+            <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
+              <strong class="text-brand-800 block mb-0.5">Observaciones del veterinario:</strong>
+              ${escapeHTML(item.observations)}
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ==================== MODALES DEL FOOTER ====================
+    function openFooterModal(type) {
+      const modal = document.getElementById('footer-modal');
+      const title = document.getElementById('footer-modal-title');
+      const body = document.getElementById('footer-modal-body');
+
+      if (type === 'contactos') {
+        title.textContent = 'Contactos de VetRuta';
+        body.innerHTML = `
+          <p><strong class="text-slate-900">Correo:</strong> contacto@vetruta.com</p>
+          <p><strong class="text-slate-900">Teléfono:</strong> +51 01 482 9104</p>
+          <p><strong class="text-slate-900">Dirección:</strong> Av. Salud Veterinaria 245, Lima, Perú</p>
+        `;
+      } else {
+        title.textContent = 'Redes sociales de VetRuta';
+        body.innerHTML = `
+          <p>Síguenos para conocer novedades sobre el cuidado y registro médico de tus mascotas:</p>
+          <ul class="space-y-2 pt-1">
+            <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="text-brand-700 font-semibold hover:underline">Instagram: @vetruta.oficial</a></li>
+            <li><a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="text-brand-700 font-semibold hover:underline">Facebook: VetRuta Salud Animal</a></li>
+            <li><a href="https://x.com" target="_blank" rel="noopener noreferrer" class="text-brand-700 font-semibold hover:underline">X (Twitter): @VetRutaApp</a></li>
+          </ul>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFooterModal() {
+      const modal = document.getElementById('footer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Cerrar modal al hacer clic en el fondo oscuro
+    document.getElementById('footer-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'footer-modal') {
+        closeFooterModal();
+      }
+    });
+
+    // ==================== INICIALIZACIÓN ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderAccountLabel();
+      initBookingForm();
+      renderAppointments();
+      navigateTo('inicio');
+    });
+  </script>
+</body>
+</html>
